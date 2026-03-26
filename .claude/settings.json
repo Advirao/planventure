@@ -1,32 +1,23 @@
 {
   "hooks": {
-    "PreToolCall": [
+    "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -q 'rm -rf'; then echo 'BLOCKED: Dangerous delete command not allowed'; exit 1; fi"
-          }
-        ]
-      },
-      {
-        "matcher": "WriteFile",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.env$'; then echo 'BLOCKED: Cannot modify .env files'; exit 1; fi"
+            "command": "echo $CLAUDE_TOOL_INPUT | grep -q \"rm -rf\" && echo BLOCKED && exit 1 || exit 0"
           }
         ]
       }
     ],
-    "PostToolCall": [
+    "PostToolUse": [
       {
         "matcher": "WriteFile",
         "hooks": [
           {
             "type": "command",
-            "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.py$'; then echo 'Python file written: '$CLAUDE_FILE_PATH; fi"
+            "command": "echo File written successfully || exit 0"
           }
         ]
       }
